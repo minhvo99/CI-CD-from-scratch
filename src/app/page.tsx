@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Flow } from "@/components/ui";
+import { PipelineFlow } from "@/components/content-blocks";
 import { lessons, parts } from "@/lib/lessons";
 
 const totalMinutes = lessons.reduce((s, l) => s + l.minutes, 0);
@@ -17,7 +17,7 @@ export default function Home() {
           minh hoạ và câu hỏi kiểm tra cuối mỗi bài.
         </p>
         <div className="hero-cta">
-          <Link href={`/bai/${lessons[0].slug}/`} className="btn">
+          <Link href={`/lessons/${lessons[0].slug}/`} className="btn">
             Bắt đầu bài 1
           </Link>
           <span className="muted">
@@ -28,8 +28,8 @@ export default function Home() {
       </section>
 
       <section aria-labelledby="toan-canh">
-        <h2 id="toan-canh">Toàn cảnh pipeline bạn sẽ hiểu</h2>
-        <Flow
+        <h2 id="pipeline-overview">Toàn cảnh pipeline bạn sẽ hiểu</h2>
+        <PipelineFlow
           label="Pipeline đầy đủ từ commit tới production"
           steps={[
             { name: "Commit", note: "PR + review" },
@@ -47,7 +47,7 @@ export default function Home() {
       </section>
 
       <section aria-labelledby="nguon">
-        <h2 id="nguon">Hai repo nguồn</h2>
+        <h2 id="source-repos">Hai repo nguồn</h2>
         <div className="cards">
           <a className="card" href="https://github.com/taovietducofficial/CI-CD-Beginner">
             <strong translate="no">CI-CD-Beginner</strong>
@@ -67,7 +67,7 @@ export default function Home() {
       </section>
 
       <section aria-labelledby="lo-trinh">
-        <h2 id="lo-trinh">Lộ trình</h2>
+        <h2 id="roadmap">Lộ trình</h2>
         {parts.map((part) => (
           <div key={part.title} className="roadmap-part">
             <h3>{part.title}</h3>
@@ -76,7 +76,7 @@ export default function Home() {
                 const n = lessons.indexOf(l) + 1;
                 return (
                   <li key={l.slug}>
-                    <Link href={`/bai/${l.slug}/`}>
+                    <Link href={`/lessons/${l.slug}/`}>
                       <span className="roadmap-num num" aria-hidden="true">
                         {String(n).padStart(2, "0")}
                       </span>

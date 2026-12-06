@@ -6,7 +6,7 @@ import { useState } from "react";
 
 export type NavPart = { title: string; lessons: { slug: string; title: string }[] };
 
-export function Sidebar({ parts }: { parts: NavPart[] }) {
+export function LessonSidebar({ parts }: { parts: NavPart[] }) {
   const pathname = usePathname();
   // Remember which page the menu was opened on: navigating elsewhere closes it, no effect needed.
   const [openOn, setOpenOn] = useState<string | null>(null);
@@ -32,11 +32,11 @@ export function Sidebar({ parts }: { parts: NavPart[] }) {
             <p className="nav-part-title">{part.title}</p>
             <ul>
               {part.lessons.map((l) => {
-                const active = pathname === `/bai/${l.slug}/` || pathname === `/bai/${l.slug}`;
+                const active = pathname === `/lessons/${l.slug}/` || pathname === `/lessons/${l.slug}`;
                 return (
                   <li key={l.slug}>
                     <Link
-                      href={`/bai/${l.slug}/`}
+                      href={`/lessons/${l.slug}/`}
                       className={active ? "is-active" : undefined}
                       aria-current={active ? "page" : undefined}
                     >

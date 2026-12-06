@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import { Be_Vietnam_Pro, JetBrains_Mono } from "next/font/google";
-import { Sidebar } from "@/components/Sidebar";
+import { LessonSidebar } from "@/components/LessonSidebar";
 import { navParts } from "@/lib/lessons";
 import "./globals.css";
 
@@ -48,7 +48,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </a>
         </header>
         <div className="shell">
-          <Sidebar parts={navParts} />
+          <LessonSidebar parts={navParts} />
           <main id="main" className="main">
             {children}
           </main>

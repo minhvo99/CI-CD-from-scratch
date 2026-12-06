@@ -29,15 +29,17 @@ npm run build      # xuất site tĩnh vào out/
 ## Cấu trúc
 
 ```
-src/content/part*.tsx   nội dung bài học (mỗi phần một file)
+src/content/*.tsx       nội dung bài học, mỗi phần một file
+                        (foundations, devsecops, release-and-deploy, kubernetes-gitops, wrap-up)
 src/lib/lessons.ts      danh sách bài, thứ tự, điều hướng
-src/components/         Code, Flow, Table, callout, Quiz, Sidebar
-src/app/                layout, trang chủ, /bai/[slug]
+src/components/         CodeBlock, PipelineFlow, DataTable, TipCallout, PitfallCallout,
+                        SectionHeading (content-blocks.tsx), LessonQuiz, LessonSidebar
+src/app/                layout, trang chủ, /lessons/[slug]
 .github/workflows/      pages.yml: lint → typecheck → build → deploy GitHub Pages
 .claude/skills/         Vercel Labs agent skills dùng khi viết site
 ```
 
-Thêm bài mới: tạo một `Lesson` trong `src/content/part*.tsx` và đưa vào mảng `lessons` của phần đó.
+Thêm bài mới: tạo một `Lesson` trong `src/content/<phần>.tsx` và đưa vào mảng `lessons` của phần đó.
 
 ## Deploy
 

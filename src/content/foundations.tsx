@@ -1,8 +1,8 @@
-import { Code, Flow, H2, Table, Tip, Warn } from "@/components/ui";
+import { CodeBlock, DataTable, PipelineFlow, PitfallCallout, SectionHeading, TipCallout } from "@/components/content-blocks";
 import type { Lesson } from "@/lib/types";
 
 const intro: Lesson = {
-  slug: "ci-cd-devops-la-gi",
+  slug: "what-is-ci-cd-devops",
   title: "CI/CD & DevOps là gì?",
   summary: "Ba khái niệm CI, Continuous Delivery, Continuous Deployment và vì sao chúng là xương sống của DevOps.",
   minutes: 10,
@@ -13,7 +13,7 @@ const intro: Lesson = {
   ],
   body: (
     <>
-      <H2 id="van-de">Vấn đề CI/CD giải quyết</H2>
+      <SectionHeading id="the-problem">Vấn đề CI/CD giải quyết</SectionHeading>
       <p>
         Không có CI/CD, việc phát hành thường là: ai đó build trên máy cá nhân, copy file lên server, chạy vài lệnh tay và
         cầu nguyện. Mỗi lần làm một kiểu, không ai biết chính xác thứ đang chạy ở production được build từ commit nào,
@@ -24,8 +24,8 @@ const intro: Lesson = {
         — gọi là <em>pipeline</em>. Mỗi thay đổi code đi qua cùng một con đường, nên kết quả luôn dự đoán được.
       </p>
 
-      <H2 id="ba-khai-niem">Ba khái niệm hay bị nhầm</H2>
-      <Table
+      <SectionHeading id="three-concepts">Ba khái niệm hay bị nhầm</SectionHeading>
+      <DataTable
         head={["Khái niệm", "Nghĩa", "Kết thúc ở đâu"]}
         rows={[
           [
@@ -51,8 +51,8 @@ const intro: Lesson = {
         <em>Kubernetes-GitOps</em> dùng một <em>Pull Request promote</em> (merge PR chính là phê duyệt).
       </p>
 
-      <H2 id="pipeline">Hình dạng một pipeline</H2>
-      <Flow
+      <SectionHeading id="pipeline">Hình dạng một pipeline</SectionHeading>
+      <PipelineFlow
         label="Các giai đoạn của pipeline"
         steps={[
           { name: "Commit / PR", note: "dev đẩy code" },
@@ -73,7 +73,7 @@ const intro: Lesson = {
         <li><strong>Deploy</strong>: chạy thật có ổn không (smoke test, canary, metric)?</li>
       </ul>
 
-      <H2 id="devops">DevOps nằm ở đâu?</H2>
+      <SectionHeading id="devops">DevOps nằm ở đâu?</SectionHeading>
       <p>
         DevOps không phải một công cụ hay một chức danh, mà là cách làm việc trong đó <strong>người viết code cũng chịu
         trách nhiệm đưa code đến người dùng và giữ nó chạy ổn</strong>. CI/CD là phần “tự động hoá” của DevOps; phần còn
@@ -88,16 +88,16 @@ const intro: Lesson = {
         <li>Kubernetes + GitOps + canary + SLO (repo <em>CI-CD-Kubernetes-GitOps</em>).</li>
       </ol>
 
-      <H2 id="trunk-based">Trunk-based development</H2>
+      <SectionHeading id="trunk-based">Trunk-based development</SectionHeading>
       <p>
         Cả hai repo đều làm việc theo kiểu <em>trunk-based</em>: nhánh tính năng ngắn, merge vào <code>main</code> qua PR,
         và <strong><code>main</code> luôn ở trạng thái phát hành được</strong>. Mỗi commit vào <code>main</code> sinh ra
         một ứng viên release. Muốn vậy thì <code>main</code> phải được bảo vệ: không push thẳng, PR phải xanh CI.
       </p>
-      <Tip>
+      <TipCallout>
         CI/CD không làm code của bạn tốt hơn. Nó làm cho việc <em>biết</em> code có tốt hay không trở nên nhanh, rẻ và
         không phụ thuộc vào trí nhớ của ai cả.
-      </Tip>
+      </TipCallout>
     </>
   ),
   quiz: [
@@ -129,14 +129,14 @@ const actions: Lesson = {
   ],
   body: (
     <>
-      <H2 id="giai-phau">Giải phẫu một workflow</H2>
+      <SectionHeading id="workflow-anatomy">Giải phẫu một workflow</SectionHeading>
       <p>
         Workflow là file YAML trong <code>.github/workflows/</code>. Nó gồm: <strong>khi nào chạy</strong> (
         <code>on</code>), <strong>chạy những job nào</strong> (<code>jobs</code>), mỗi job chạy trên một máy ảo (
         <code>runs-on</code>) và gồm nhiều <strong>step</strong>. Step hoặc là lệnh shell (<code>run</code>), hoặc gọi
         một action có sẵn (<code>uses</code>).
       </p>
-      <Code title=".github/workflows/ci.yml (rút gọn)">{`
+      <CodeBlock title=".github/workflows/ci.yml (rút gọn)">{`
 name: CI
 
 on:
@@ -166,10 +166,10 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm test
-`}</Code>
+`}</CodeBlock>
 
-      <H2 id="trigger">Trigger (on)</H2>
-      <Table
+      <SectionHeading id="trigger">Trigger (on)</SectionHeading>
+      <DataTable
         head={["Trigger", "Dùng khi"]}
         rows={[
           [<code key="1">pull_request</code>, "Kiểm tra code trước khi merge (CI)"],
@@ -186,33 +186,33 @@ jobs:
         hạn</strong>.
       </p>
 
-      <H2 id="needs">Thứ tự job: needs và điều kiện</H2>
+      <SectionHeading id="needs">Thứ tự job: needs và điều kiện</SectionHeading>
       <p>
         Mặc định các job chạy <strong>song song</strong>. <code>needs</code> tạo phụ thuộc: job chỉ chạy khi các job nó
         cần đã thành công. Đây là cách tạo cấu trúc “các cổng kiểm tra chạy song song, chỉ <code>publish</code> chờ tất
         cả”.
       </p>
-      <Code title="publish chờ mọi cổng kiểm tra">{`
+      <CodeBlock title="publish chờ mọi cổng kiểm tra">{`
 publish:
   needs: [app, codeql, security, deploy-lint, e2e]
   if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-`}</Code>
-      <Warn title="Cạm bẫy: job bị skip kéo theo job phía sau">
+`}</CodeBlock>
+      <PitfallCallout title="Cạm bẫy: job bị skip kéo theo job phía sau">
         <p>
           Nếu một job trong <code>needs</code> bị <em>skip</em> (do <code>if</code> sai), mọi job phụ thuộc cũng bị skip
           theo. Repo CI-CD-Beginner viết rõ điều kiện để xử lý trường hợp <code>release-please</code> bị skip khi chạy từ
           tag:
         </p>
-        <Code>{`
+        <CodeBlock>{`
 if: >-
   \${{ !cancelled()
       && needs.quality.result == 'success'
       && (needs.release-please.result == 'success' || needs.release-please.result == 'skipped') }}
-`}</Code>
-      </Warn>
+`}</CodeBlock>
+      </PitfallCallout>
 
-      <H2 id="matrix">Matrix: test nhiều phiên bản cùng lúc</H2>
-      <Code>{`
+      <SectionHeading id="matrix">Matrix: test nhiều phiên bản cùng lúc</SectionHeading>
+      <CodeBlock>{`
 strategy:
   fail-fast: false        # một bản fail không huỷ các bản còn lại
   matrix:
@@ -221,15 +221,15 @@ steps:
   - uses: actions/setup-node@<sha>
     with:
       node-version: \${{ matrix.node }}
-`}</Code>
+`}</CodeBlock>
       <p>Matrix sinh ra hai job <em>Node 22</em> và <em>Node 24</em>. Tên này chính là tên status check bạn sẽ bắt buộc trong branch protection.</p>
 
-      <H2 id="outputs">Truyền dữ liệu giữa các step và job</H2>
+      <SectionHeading id="outputs">Truyền dữ liệu giữa các step và job</SectionHeading>
       <p>
         Step ghi vào file <code>$GITHUB_OUTPUT</code>; job khai báo <code>outputs</code>; job khác đọc qua{" "}
         <code>needs.&lt;job&gt;.outputs.&lt;tên&gt;</code>. Đây là cách digest của image đi từ job build tới job deploy.
       </p>
-      <Code>{`
+      <CodeBlock>{`
 jobs:
   publish:
     outputs:
@@ -244,14 +244,14 @@ jobs:
       - env:
           DIGEST: \${{ needs.publish.outputs.digest }}
         run: echo "Deploying $DIGEST"
-`}</Code>
+`}</CodeBlock>
 
-      <H2 id="permissions">Permissions: quyền tối thiểu</H2>
+      <SectionHeading id="permissions">Permissions: quyền tối thiểu</SectionHeading>
       <p>
         Mỗi job nhận một <code>GITHUB_TOKEN</code> tạm thời. Repo GitOps đặt <code>permissions: {"{}"}</code> ở cấp
         workflow (không có quyền gì), rồi từng job xin <strong>đúng</strong> quyền nó cần:
       </p>
-      <Table
+      <DataTable
         head={["Quyền", "Ai cần", "Để làm gì"]}
         rows={[
           [<code key="1">contents: read</code>, "Gần như mọi job", "checkout code"],
@@ -263,24 +263,24 @@ jobs:
         ]}
       />
 
-      <H2 id="concurrency">Concurrency</H2>
+      <SectionHeading id="concurrency">Concurrency</SectionHeading>
       <p>
         Với CI trên PR, nên <code>cancel-in-progress: true</code> (push mới thì lần chạy cũ vô nghĩa). Với deploy thì{" "}
         <strong>ngược lại</strong>: <code>cancel-in-progress: false</code>, vì huỷ giữa chừng một lần deploy có thể để
         lại hệ thống ở trạng thái nửa vời. Repo GitOps dùng một biểu thức để có cả hai:
       </p>
-      <Code>{`
+      <CodeBlock>{`
 concurrency:
   group: ci-\${{ github.ref }}
   cancel-in-progress: \${{ github.event_name == 'pull_request' }}
-`}</Code>
+`}</CodeBlock>
 
-      <H2 id="reusable">Reusable workflow</H2>
+      <SectionHeading id="reusable">Reusable workflow</SectionHeading>
       <p>
         Logic dùng chung (quality gate, build Docker) được tách thành workflow có trigger <code>workflow_call</code>.
         CI và CD cùng gọi một file, nên hai nơi không bao giờ lệch nhau. Repo khác cũng gọi được từ xa.
       </p>
-      <Code title="reusable-node-ci.yml">{`
+      <CodeBlock title="reusable-node-ci.yml">{`
 on:
   workflow_call:
     inputs:
@@ -292,16 +292,16 @@ jobs:
     strategy:
       matrix:
         node: \${{ fromJSON(inputs.node-versions) }}
-`}</Code>
-      <Code title="ci.yml / cd.yml gọi nó">{`
+`}</CodeBlock>
+      <CodeBlock title="ci.yml / cd.yml gọi nó">{`
 jobs:
   quality:
     uses: ./.github/workflows/reusable-node-ci.yml
   # hoặc từ repo khác:
   # uses: <owner>/<repo>/.github/workflows/reusable-node-ci.yml@main
-`}</Code>
+`}</CodeBlock>
 
-      <H2 id="environments">Environments và approval gate</H2>
+      <SectionHeading id="environments">Environments và approval gate</SectionHeading>
       <p>
         <code>environment: production</code> gắn job với một GitHub Environment. Trong Settings → Environments bạn bật{" "}
         <strong>Required reviewers</strong>: job sẽ dừng lại chờ người duyệt trước khi chạy. Secret riêng cho từng môi
@@ -309,7 +309,7 @@ jobs:
         production.
       </p>
 
-      <H2 id="bao-mat-workflow">Bảo mật chính workflow</H2>
+      <SectionHeading id="workflow-security">Bảo mật chính workflow</SectionHeading>
       <ul>
         <li>
           <strong>Pin action theo commit SHA</strong>, không theo tag: <code>uses: actions/checkout@34e1148… # v4.3.1</code>.
@@ -330,7 +330,7 @@ jobs:
           chưa pin.
         </li>
       </ul>
-      <Code title="Sai và đúng">{`
+      <CodeBlock title="Sai và đúng">{`
 # SAI: giá trị do người dùng kiểm soát bị chèn thẳng vào shell
 - run: echo "\${{ github.event.pull_request.title }}"
 
@@ -338,7 +338,7 @@ jobs:
 - env:
     TITLE: \${{ github.event.pull_request.title }}
   run: echo "$TITLE"
-`}</Code>
+`}</CodeBlock>
     </>
   ),
   quiz: [
@@ -376,8 +376,8 @@ const quality: Lesson = {
   ],
   body: (
     <>
-      <H2 id="thanh-phan">Thành phần</H2>
-      <Table
+      <SectionHeading id="components">Thành phần</SectionHeading>
+      <DataTable
         head={["Bước", "Công cụ (Node)", "Công cụ (Java)", "Bắt lỗi gì"]}
         rows={[
           ["Cài dependency chuẩn", <code key="1">npm ci</code>, <code key="1j">./mvnw</code>, "Dùng đúng lockfile, không tự nâng version"],
@@ -390,7 +390,7 @@ const quality: Lesson = {
       <p>
         Workflow chỉ gọi <strong>npm script</strong>, không gọi trực tiếp công cụ. Nhờ vậy dev chạy local đúng y như CI:
       </p>
-      <Code title="package.json">{`
+      <CodeBlock title="package.json">{`
 "scripts": {
   "build": "tsc -p tsconfig.build.json",
   "lint": "eslint .",
@@ -398,17 +398,17 @@ const quality: Lesson = {
   "typecheck": "tsc --noEmit",
   "test": "vitest run --coverage"
 }
-`}</Code>
-      <Code title="Chạy quality gate ở máy bạn">{`
+`}</CodeBlock>
+      <CodeBlock title="Chạy quality gate ở máy bạn">{`
 npm ci
 npm run lint && npm run typecheck && npm test
-`}</Code>
-      <Tip title="npm ci, không phải npm install">
+`}</CodeBlock>
+      <TipCallout title="npm ci, không phải npm install">
         <code>npm ci</code> cài đúng theo <code>package-lock.json</code> và fail nếu lockfile lệch với{" "}
         <code>package.json</code>. <code>npm install</code> có thể âm thầm nâng version — CI không còn tái lập được.
-      </Tip>
+      </TipCallout>
 
-      <H2 id="coverage">Coverage gate</H2>
+      <SectionHeading id="coverage">Coverage gate</SectionHeading>
       <p>
         Đặt ngưỡng trong config test (ví dụ 80%) để test fail khi coverage tụt. Repo Beginner còn upload thư mục{" "}
         <code>coverage/</code> làm artifact và comment bảng coverage lên PR (chỉ chạy một lần, ở bản Node 22, để không
@@ -416,25 +416,25 @@ npm run lint && npm run typecheck && npm test
         lần chạy.
       </p>
 
-      <H2 id="conventional-commits">Conventional Commits và lint PR title</H2>
+      <SectionHeading id="conventional-commits">Conventional Commits và lint PR title</SectionHeading>
       <p>Tiêu đề PR (và commit sau khi squash) phải theo dạng <code>type: mô tả</code>:</p>
-      <Code>{`
+      <CodeBlock>{`
 feat: thêm endpoint /api/v1/greetings   -> minor (1.2.0 -> 1.3.0)
 fix: sửa lỗi timeout khi gọi DB          -> patch (1.2.0 -> 1.2.1)
 feat!: đổi format response               -> major (1.2.0 -> 2.0.0)
 docs | ci | chore | test | refactor ...  -> không phát hành
-`}</Code>
+`}</CodeBlock>
       <p>
         Action <code>amannn/action-semantic-pull-request</code> chặn PR có tiêu đề sai chuẩn. Đây là điều kiện để{" "}
-        <a href="../release-va-phien-ban/">release tự động</a> hoạt động.
+        <a href="../release-automation-versioning/">release tự động</a> hoạt động.
       </p>
 
-      <H2 id="ruleset">Bắt buộc bằng Ruleset</H2>
+      <SectionHeading id="ruleset">Bắt buộc bằng Ruleset</SectionHeading>
       <p>
         CI xanh chẳng có ý nghĩa nếu vẫn merge được khi CI đỏ. Ruleset của GitHub (Settings → Rules) bảo vệ{" "}
         <code>main</code>:
       </p>
-      <Code title=".github/rulesets/main-branch-protection.json (rút gọn)">{`
+      <CodeBlock title=".github/rulesets/main-branch-protection.json (rút gọn)">{`
 {
   "target": "branch",
   "conditions": { "ref_name": { "include": ["~DEFAULT_BRANCH"] } },
@@ -453,13 +453,13 @@ docs | ci | chore | test | refactor ...  -> không phát hành
       ] } }
   ]
 }
-`}</Code>
-      <Warn>
+`}</CodeBlock>
+      <PitfallCallout>
         Tên trong <code>required_status_checks</code> phải khớp <strong>chính xác</strong> tên check hiển thị ở tab
         Checks. Sai một ký tự là PR bị kẹt mãi ở trạng thái “Expected — waiting for status”. Làm việc một mình thì để{" "}
         <code>required_approving_review_count: 0</code>; có team thì tăng lên 1 và bật{" "}
         <code>require_code_owner_review</code>.
-      </Warn>
+      </PitfallCallout>
       <p>
         <strong>CODEOWNERS</strong> (<code>.github/CODEOWNERS</code>) chỉ định ai phải review thư mục nào — ví dụ mọi
         thay đổi trong <code>.github/</code> hay <code>deploy/envs/production/</code> phải qua người phụ trách nền tảng.
@@ -483,7 +483,7 @@ docs | ci | chore | test | refactor ...  -> không phát hành
 };
 
 const docker: Lesson = {
-  slug: "docker-cho-ci-cd",
+  slug: "docker-for-ci-cd",
   title: "Docker cho CI/CD",
   summary: "Dockerfile production: multi-stage, non-root, distroless, pin digest, healthcheck, multi-arch và smoke test.",
   minutes: 15,
@@ -494,12 +494,12 @@ const docker: Lesson = {
   ],
   body: (
     <>
-      <H2 id="multi-stage">Multi-stage build</H2>
+      <SectionHeading id="multi-stage">Multi-stage build</SectionHeading>
       <p>
         Mỗi stage làm một việc; image cuối chỉ chứa thứ cần để <em>chạy</em>, không có compiler, devDependencies hay
         source TypeScript.
       </p>
-      <Code title="Dockerfile (Node.js)">{`
+      <CodeBlock title="Dockerfile (Node.js)">{`
 # syntax=docker/dockerfile:1
 FROM node:22-alpine@sha256:16e2… AS deps
 WORKDIR /app
@@ -527,7 +527,7 @@ EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=3s \\
   CMD node -e "fetch('http://localhost:3000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
 CMD ["node", "dist/server.js"]
-`}</Code>
+`}</CodeBlock>
       <ul>
         <li>
           <strong>Copy lockfile trước, source sau</strong>: layer <code>npm ci</code> được cache cho tới khi dependency
@@ -545,7 +545,7 @@ CMD ["node", "dist/server.js"]
         </li>
       </ul>
 
-      <H2 id="pin-digest">Pin base image theo digest</H2>
+      <SectionHeading id="pin-digest">Pin base image theo digest</SectionHeading>
       <p>
         Tag như <code>node:22-alpine</code> là <em>con trỏ di động</em>: hôm nay và tuần sau có thể là hai image khác
         nhau. Pipeline ký và chứng thực image đầu ra thì đầu vào cũng phải cố định. Viết{" "}
@@ -553,9 +553,9 @@ CMD ["node", "dist/server.js"]
         Dependabot/Renovate biết theo dõi dòng nào và mở PR nâng digest hàng tuần.
       </p>
 
-      <H2 id="distroless">Distroless và layered jar (Java)</H2>
+      <SectionHeading id="distroless">Distroless và layered jar (Java)</SectionHeading>
       <p>Repo GitOps dùng Spring Boot với image runtime <strong>distroless</strong>: không shell, không package manager, chạy uid 65532.</p>
-      <Code title="app/Dockerfile (rút gọn)">{`
+      <CodeBlock title="app/Dockerfile (rút gọn)">{`
 FROM eclipse-temurin:21-jdk-noble@sha256:… AS build
 WORKDIR /workspace
 COPY .mvn .mvn
@@ -576,14 +576,14 @@ COPY --from=build /workspace/extracted/application/ ./
 USER 65532:65532
 ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75", "-XX:+ExitOnOutOfMemoryError", \\
   "org.springframework.boot.loader.launch.JarLauncher"]
-`}</Code>
-      <Tip>
+`}</CodeBlock>
+      <TipCallout>
         <code>-XX:MaxRAMPercentage=75</code> cho JVM dùng 75% memory limit của container làm heap — không cần tự tính
         <code>-Xmx</code> cho từng môi trường.
-      </Tip>
+      </TipCallout>
 
-      <H2 id="buildx">Build trong CI với buildx</H2>
-      <Code title="build multi-arch + SBOM + provenance">{`
+      <SectionHeading id="buildx">Build trong CI với buildx</SectionHeading>
+      <CodeBlock title="build multi-arch + SBOM + provenance">{`
 - uses: docker/setup-qemu-action@<sha>
 - uses: docker/setup-buildx-action@<sha>
 - uses: docker/metadata-action@<sha>
@@ -606,20 +606,20 @@ ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75", "-XX:+ExitOnOutOfMemoryError", \\
     sbom: true
     provenance: mode=max
     outputs: type=image,push=true,rewrite-timestamp=true
-`}</Code>
+`}</CodeBlock>
       <ul>
         <li><strong>GHCR</strong> (<code>ghcr.io</code>) đăng nhập bằng <code>GITHUB_TOKEN</code>, không cần secret riêng.</li>
         <li><code>cache-from/to: type=gha</code> tái dùng layer giữa các lần chạy.</li>
         <li><code>SOURCE_DATE_EPOCH</code> + <code>rewrite-timestamp</code> giúp layer giống hệt nhau giữa các lần build (reproducible).</li>
       </ul>
 
-      <H2 id="smoke-test">Smoke test trước khi ký</H2>
+      <SectionHeading id="smoke-test">Smoke test trước khi ký</SectionHeading>
       <p>
         Image được chạy thật và gọi <code>/health</code> trên <strong>từng kiến trúc</strong> đã publish. Image không
         khởi động được thì job fail <em>trước bước ký</em>, nên cổng deploy (chỉ nhận image có chữ ký) tự động từ chối
         nó — không cần thêm logic nào.
       </p>
-      <Code>{`
+      <CodeBlock>{`
 for platform in linux/amd64 linux/arm64; do
   docker image rm -f "$IMAGE" >/dev/null 2>&1 || true
   docker run -d --name smoke --platform "$platform" -p 3000:3000 "$IMAGE"
@@ -627,11 +627,11 @@ for platform in linux/amd64 linux/arm64; do
   curl -fsS localhost:3000/health | grep -q '"status":"ok"' || { docker logs smoke; exit 1; }
   docker rm -f smoke
 done
-`}</Code>
-      <Warn>
+`}</CodeBlock>
+      <PitfallCallout>
         Đừng “chữa” một smoke test chập chờn bằng <code>continue-on-error: true</code>. Một bài test không thể fail chính
         là lỗi mà nó được viết ra để ngăn.
-      </Warn>
+      </PitfallCallout>
     </>
   ),
   quiz: [
@@ -654,4 +654,4 @@ done
   ],
 };
 
-export const part1 = { title: "Phần 1 · Nền tảng CI", lessons: [intro, actions, quality, docker] };
+export const foundations = { title: "Phần 1 · Nền tảng CI", lessons: [intro, actions, quality, docker] };

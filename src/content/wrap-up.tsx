@@ -1,8 +1,8 @@
-import { Code, H2, Table, Tip } from "@/components/ui";
+import { CodeBlock, DataTable, SectionHeading, TipCallout } from "@/components/content-blocks";
 import type { Lesson } from "@/lib/types";
 
 const journey: Lesson = {
-  slug: "hanh-trinh-mot-thay-doi",
+  slug: "end-to-end-change-journey",
   title: "Hành trình của một thay đổi (tổng hợp)",
   summary: "Ghép mọi mảnh lại: từ lúc mở PR tới production, chuỗi tin cậy, mô hình mối đe doạ, ADR và những gì cố ý không làm.",
   minutes: 15,
@@ -13,7 +13,7 @@ const journey: Lesson = {
   ],
   body: (
     <>
-      <H2 id="tam-buoc">8 bước từ PR tới production</H2>
+      <SectionHeading id="eight-steps">8 bước từ PR tới production</SectionHeading>
       <ol className="journey">
         <li><strong>Mở PR.</strong> Song song: test + coverage, CodeQL, Trivy + zizmor + dependency-review, deploy-lint (chart, schema, kubeconform, policy), build. Sau build là e2e trên một cluster kind tạm với PSA restricted.</li>
         <li><strong>Merge vào main.</strong> Pipeline chạy lại. Khi mọi job xanh, <code>publish</code> đẩy <em>đúng file image.tar đã qua e2e</em> lên GHCR, ký keyless, gắn SLSA + SBOM, tự verify.</li>
@@ -25,8 +25,8 @@ const journey: Lesson = {
         <li><strong>Production.</strong> Canary 20% → 50% → 100% có phân tích; alert SLO canh chừng phần còn lại của tháng.</li>
       </ol>
 
-      <H2 id="chuoi-tin-cay">Chuỗi tin cậy</H2>
-      <Table
+      <SectionHeading id="chain-of-trust">Chuỗi tin cậy</SectionHeading>
+      <DataTable
         head={["Bước", "Bảo đảm", "Ai kiểm tra"]}
         rows={[
           ["Commit vào main", "Đã qua review và mọi check", "GitHub ruleset"],
@@ -38,8 +38,8 @@ const journey: Lesson = {
         ]}
       />
 
-      <H2 id="threat-model">Mô hình mối đe doạ (rút gọn)</H2>
-      <Table
+      <SectionHeading id="threat-model">Mô hình mối đe doạ (rút gọn)</SectionHeading>
+      <DataTable
         head={["Mối đe doạ", "Biện pháp", "Rủi ro còn lại"]}
         rows={[
           ["Dependency có CVE", "Trivy fs + image, dependency-review, Renovate/Dependabot", "CVE chưa có bản vá"],
@@ -52,14 +52,14 @@ const journey: Lesson = {
         ]}
       />
 
-      <H2 id="adr">ADR: ghi lại “vì sao”</H2>
+      <SectionHeading id="adr">ADR: ghi lại “vì sao”</SectionHeading>
       <p>
         Architecture Decision Record là một file Markdown ngắn cho mỗi quyết định quan trọng: <strong>Bối cảnh → Quyết
         định → Hệ quả → Phương án đã cân nhắc</strong>. Repo GitOps có 8 ADR (monorepo, build một lần, ký keyless,
         Kyverno, canary, Sealed Secrets, Renovate, những gì không làm). Sáu tháng sau, ADR trả lời câu “sao lại làm thế
         này?” mà không cần hỏi ai.
       </p>
-      <Code title="docs/adr/0009-ten-quyet-dinh.md">{`
+      <CodeBlock title="docs/adr/0009-ten-quyet-dinh.md">{`
 # ADR-0009: <Tên quyết định>
 - Trạng thái: Đề xuất | Chấp nhận | Thay thế bởi ADR-xxxx
 - Ngày: 2026-12-06
@@ -75,11 +75,11 @@ Chọn gì, cụ thể ra sao.
 
 ## Phương án đã cân nhắc
 Vì sao không chọn A, B.
-`}</Code>
+`}</CodeBlock>
 
-      <H2 id="khong-lam">Những gì cố ý không làm</H2>
+      <SectionHeading id="deliberately-not-done">Những gì cố ý không làm</SectionHeading>
       <p>Kiến trúc tốt cần ranh giới. Mỗi thành phần thêm vào là thêm thứ phải nâng cấp, giám sát và hiểu.</p>
-      <Table
+      <DataTable
         head={["Không làm", "Khi nào nên thêm"]}
         rows={[
           ["Cluster production riêng", "Đăng ký cluster vào Argo CD, đổi ApplicationSet sang cluster/matrix generator"],
@@ -92,10 +92,10 @@ Vì sao không chọn A, B.
           ["Ingress + TLS, SSO cho Argo CD", "Cluster dùng chung, nhiều người dùng"],
         ]}
       />
-      <Tip>
+      <TipCallout>
         Ghi rõ những gì <em>không</em> làm cũng quan trọng như ghi những gì làm: người đọc hiểu đó là quyết định có chủ
         đích chứ không phải bỏ sót.
-      </Tip>
+      </TipCallout>
     </>
   ),
   quiz: [
@@ -109,14 +109,14 @@ Vì sao không chọn A, B.
 };
 
 const practice: Lesson = {
-  slug: "thuc-hanh-va-lo-trinh",
+  slug: "hands-on-labs-and-roadmap",
   title: "Thực hành & lộ trình tự học",
   summary: "Các bài lab theo cấp độ, checklist cho pipeline của bạn, và bảng thuật ngữ tra nhanh.",
   minutes: 10,
   goals: ["Có danh sách bài lab cụ thể để tự làm", "Checklist để đánh giá pipeline của chính bạn", "Tra nhanh thuật ngữ"],
   body: (
     <>
-      <H2 id="lab-1">Cấp 1 · CI cơ bản (repo CI-CD-Beginner)</H2>
+      <SectionHeading id="lab-1">Cấp 1 · CI cơ bản (repo CI-CD-Beginner)</SectionHeading>
       <ol>
         <li>Bấm <strong>Use this template</strong> để tạo repo từ CI-CD-Beginner.</li>
         <li>Chạy local: <code>npm ci && npm run lint && npm run typecheck && npm test</code>.</li>
@@ -126,19 +126,19 @@ const practice: Lesson = {
         <li>Mở một PR tiêu đề sai chuẩn (<code>update stuff</code>) để thấy <em>Lint PR title</em> chặn lại.</li>
         <li>Merge một PR <code>feat: …</code>, xem release-please mở Release PR; merge nó và xem tag + image cùng digest.</li>
       </ol>
-      <Code title="Tự verify image như cổng deploy">{`
+      <CodeBlock title="Tự verify image như cổng deploy">{`
 GITHUB_REPOSITORY=<owner>/<repo> GH_TOKEN=$(gh auth token) \\
   bash scripts/verify-image.sh ghcr.io/<owner>/<repo>@<digest>
-`}</Code>
+`}</CodeBlock>
 
-      <H2 id="lab-2">Cấp 2 · GitOps trên laptop (repo CI-CD-Kubernetes-GitOps)</H2>
+      <SectionHeading id="lab-2">Cấp 2 · GitOps trên laptop (repo CI-CD-Kubernetes-GitOps)</SectionHeading>
       <p>Cần Docker ≥ 8 GB RAM, kind, kubectl, helm ≥ 3.14, make.</p>
-      <Code>{`
+      <CodeBlock>{`
 make up        # tạo cluster kind, cài Argo CD, phần còn lại do GitOps dựng
 make status    # lần đầu 5–10 phút
 make ui        # Argo CD :8080 · Grafana :3000 · Prometheus :9090 · Rollouts :3100
 make password  # mật khẩu admin Argo CD
-`}</Code>
+`}</CodeBlock>
       <ol>
         <li>Sửa câu chào trong <code>GreetingService.java</code>, mở PR, merge; xem bot commit <code>deploy(staging)</code> và Rollout chạy.</li>
         <li>Bật <code>APP_CHAOS_ERROR_RATE: &quot;0.5&quot;</code> để thấy canary tự abort.</li>
@@ -148,7 +148,7 @@ make password  # mật khẩu admin Argo CD
         <li><code>printf &apos;s3cr3t&apos; | make seal ENV=staging</code> và đưa secret vào values.</li>
       </ol>
 
-      <H2 id="checklist">Checklist cho pipeline của bạn</H2>
+      <SectionHeading id="checklist">Checklist cho pipeline của bạn</SectionHeading>
       <ul className="checklist">
         <li>main được bảo vệ: chỉ merge qua PR, CI xanh, cấm force-push</li>
         <li>CI chạy trên PR, dev chạy được đúng các lệnh đó ở local</li>
@@ -164,8 +164,8 @@ make password  # mật khẩu admin Argo CD
         <li>Quyết định quan trọng có ADR</li>
       </ul>
 
-      <H2 id="thuat-ngu">Thuật ngữ tra nhanh</H2>
-      <Table
+      <SectionHeading id="glossary">Thuật ngữ tra nhanh</SectionHeading>
+      <DataTable
         head={["Thuật ngữ", "Giải thích ngắn"]}
         rows={[
           ["Artifact", "Sản phẩm của build (image, jar, bundle) được đưa đi deploy"],
@@ -199,4 +199,4 @@ make password  # mật khẩu admin Argo CD
   ],
 };
 
-export const part5 = { title: "Phần 5 · Tổng kết", lessons: [journey, practice] };
+export const wrapUp = { title: "Phần 5 · Tổng kết", lessons: [journey, practice] };

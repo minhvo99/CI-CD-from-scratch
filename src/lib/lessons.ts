@@ -1,11 +1,11 @@
-import { part1 } from "@/content/part1";
-import { part2 } from "@/content/part2";
-import { part3 } from "@/content/part3";
-import { part4 } from "@/content/part4";
-import { part5 } from "@/content/part5";
+import { foundations } from "@/content/foundations";
+import { devsecops } from "@/content/devsecops";
+import { releaseAndDeploy } from "@/content/release-and-deploy";
+import { kubernetesGitops } from "@/content/kubernetes-gitops";
+import { wrapUp } from "@/content/wrap-up";
 import type { Part } from "@/lib/types";
 
-export const parts: Part[] = [part1, part2, part3, part4, part5];
+export const parts: Part[] = [foundations, devsecops, releaseAndDeploy, kubernetesGitops, wrapUp];
 export const lessons = parts.flatMap((p) => p.lessons);
 
 const bySlug = new Map(lessons.map((l, i) => [l.slug, i]));
