@@ -1,8 +1,8 @@
-import { Code, Flow, H2, Table, Tip, Warn } from "@/components/ui";
+import { CodeBlock, DataTable, PipelineFlow, PitfallCallout, SectionHeading, TipCallout } from "@/components/content-blocks";
 import type { Lesson } from "@/lib/types";
 
 const gitops: Lesson = {
-  slug: "gitops-argo-cd",
+  slug: "gitops-with-argo-cd",
   title: "GitOps với Argo CD",
   summary: "Pull model, Git là nguồn sự thật duy nhất, app-of-apps, ApplicationSet, sync wave, selfHeal — và vì sao CI không cần quyền vào cluster.",
   minutes: 18,
@@ -14,8 +14,8 @@ const gitops: Lesson = {
   ],
   body: (
     <>
-      <H2 id="push-vs-pull">Push model và pull model</H2>
-      <Table
+      <SectionHeading id="push-vs-pull">Push model và pull model</SectionHeading>
+      <DataTable
         head={["", "Push (CI deploy)", "Pull (GitOps)"]}
         rows={[
           ["Ai áp cấu hình vào cluster", "Job CI chạy kubectl/helm", "Agent trong cluster (Argo CD) tự kéo từ Git"],
@@ -29,7 +29,7 @@ const gitops: Lesson = {
         ghi <code>tag</code> + <code>digest</code> mới vào <code>deploy/envs/staging/image.yaml</code>. Argo CD thấy commit
         trong vòng ~1 phút và cập nhật cluster.
       </p>
-      <Flow
+      <PipelineFlow
         label="Luồng GitOps"
         steps={[
           { name: "CI", note: "build · ký" },
@@ -40,8 +40,8 @@ const gitops: Lesson = {
         ]}
       />
 
-      <H2 id="cau-truc">Tách cấu hình khỏi con trỏ release</H2>
-      <Table
+      <SectionHeading id="repo-structure">Tách cấu hình khỏi con trỏ release</SectionHeading>
+      <DataTable
         head={["File", "Ai sửa", "Nội dung"]}
         rows={[
           [<code key="1">deploy/envs/&lt;env&gt;/values.yaml</code>, "Người, qua PR", "replicas, autoscaling, resources, canary steps"],
@@ -53,13 +53,13 @@ const gitops: Lesson = {
         <li><code>git log deploy/envs/production/image.yaml</code> chính là lịch sử phát hành production.</li>
         <li>CI dùng <code>paths-ignore</code> cho <code>image.yaml</code> để commit của bot không kích hoạt build mới.</li>
       </ul>
-      <Code title="deploy/envs/staging/image.yaml (do CI ghi)">{`
+      <CodeBlock title="deploy/envs/staging/image.yaml (do CI ghi)">{`
 image:
   tag: 3f9c2a1e…          # git SHA, để người đọc
   digest: sha256:7b1d…    # thứ thực sự được kéo về
-`}</Code>
+`}</CodeBlock>
 
-      <H2 id="app-of-apps">App-of-apps và bootstrap</H2>
+      <SectionHeading id="app-of-apps">App-of-apps và bootstrap</SectionHeading>
       <p>
         Thứ duy nhất cài bằng tay là Argo CD và một <em>root Application</em>. Root trỏ tới thư mục{" "}
         <code>deploy/argocd/apps/</code>, trong đó mỗi file lại là một Application — kể cả chính Argo CD (nó tự quản lý
@@ -71,8 +71,8 @@ image:
         <li>Wave 1: ứng dụng ở staging và production.</li>
       </ol>
 
-      <H2 id="applicationset">ApplicationSet: môi trường sinh ra từ Git</H2>
-      <Code title="deploy/argocd/apps/demo-service.yaml (rút gọn)">{`
+      <SectionHeading id="applicationset">ApplicationSet: môi trường sinh ra từ Git</SectionHeading>
+      <CodeBlock title="deploy/argocd/apps/demo-service.yaml (rút gọn)">{`
 apiVersion: argoproj.io/v1alpha1
 kind: ApplicationSet
 metadata:
@@ -109,34 +109,34 @@ spec:
             pod-security.kubernetes.io/enforce: restricted
             workload-namespace: "true"
         syncOptions: [CreateNamespace=true]
-`}</Code>
+`}</CodeBlock>
       <p>
         Một môi trường <strong>chỉ tồn tại khi đã có release</strong>: staging xuất hiện sau build đầu tiên trên main,
         production xuất hiện sau PR promote đầu tiên.
       </p>
 
-      <H2 id="appproject">AppProject: giới hạn quyền của Argo CD</H2>
+      <SectionHeading id="appproject">AppProject: giới hạn quyền của Argo CD</SectionHeading>
       <p>
         AppProject <code>apps</code> chỉ được tạo một danh sách kind cố định, trong namespace <code>app-*</code>. Nó không
         tạo được ClusterRole, không động được tới <code>kyverno</code> hay <code>kube-system</code>. Chart thêm kind mới mà
         quên khai báo → sync fail với lỗi <em>resource … is not permitted in project apps</em>.
       </p>
 
-      <H2 id="rollback">Rollback là một commit</H2>
-      <Code>{`
+      <SectionHeading id="rollback">Rollback là một commit</SectionHeading>
+      <CodeBlock>{`
 git log --oneline -- deploy/envs/production/image.yaml
 git switch -c rollback/production
 git revert <sha>
 git push -u origin rollback/production
 gh pr create --title "deploy(production): rollback demo-service"
-`}</Code>
-      <Warn>
+`}</CodeBlock>
+      <PitfallCallout>
         Đừng rollback bằng <code>kubectl</code>: với <code>selfHeal</code>, Argo CD sẽ đưa cluster về đúng trạng thái
         trong Git chỉ sau vài chục giây. Trong GitOps, <strong>sửa Git, không sửa cluster</strong>. Image cũ vẫn còn trên
         registry với chữ ký hợp lệ, nên rollback chỉ mất vài phút.
-      </Warn>
+      </PitfallCallout>
 
-      <H2 id="monorepo">Monorepo hay hai repo?</H2>
+      <SectionHeading id="monorepo">Monorepo hay hai repo?</SectionHeading>
       <p>
         Repo mẫu chọn <strong>monorepo</strong> (code + chart + cấu hình môi trường): một PR vừa đổi code vừa đổi chart,
         được test cùng nhau. Đánh đổi: ai có quyền write đều chạm được cấu hình production (giảm bằng CODEOWNERS + ruleset).
@@ -173,8 +173,8 @@ const hardening: Lesson = {
   ],
   body: (
     <>
-      <H2 id="ba-lop">Ba lớp admission</H2>
-      <Table
+      <SectionHeading id="three-admission-layers">Ba lớp admission</SectionHeading>
+      <DataTable
         head={["Lớp", "Cơ chế", "Kiểm tra"]}
         rows={[
           ["Pod Security Admission", <span key="1">Native, label namespace <code>pod-security.kubernetes.io/enforce: restricted</code></span>, "Không root, không privileged, drop ALL capabilities, seccomp"],
@@ -182,18 +182,18 @@ const hardening: Lesson = {
           [<code key="3">verify-image-provenance</code>, "Kyverno ImageValidatingPolicy", "Chữ ký keyless của ci.yml@main + SLSA provenance từ repo này"],
         ]}
       />
-      <Tip title="Nguyên tắc">
+      <TipCallout title="Nguyên tắc">
         Thứ nền tảng đã làm được thì không viết lại: PSA đã lo securityContext, nên Kyverno không lặp lại phần đó.
-      </Tip>
+      </TipCallout>
 
-      <H2 id="fail-closed">Fail-closed</H2>
+      <SectionHeading id="fail-closed">Fail-closed</SectionHeading>
       <p>
         <code>verify-image-provenance</code> dùng <code>failurePolicy: Fail</code>: nếu Kyverno không chạy thì Pod workload{" "}
         <strong>không được tạo</strong>. Kết quả: dù kẻ tấn công có quyền push registry <em>hoặc</em> sửa được{" "}
         <code>image.yaml</code>, họ vẫn không chạy được image tự build — image đó không có chữ ký từ workflow trên{" "}
         <code>main</code>.
       </p>
-      <Code title="Thử: image chỉ có tag, không digest → bị từ chối">{`
+      <CodeBlock title="Thử: image chỉ có tag, không digest → bị từ chối">{`
 kubectl -n app-staging apply --dry-run=server -f - <<'EOF'
 apiVersion: v1
 kind: Pod
@@ -204,9 +204,9 @@ spec:
       image: ghcr.io/<owner>/<repo>:latest
 EOF
 # -> denied: image must be pinned by digest / not signed by this repository's CI on main
-`}</Code>
+`}</CodeBlock>
 
-      <H2 id="policy-as-code">Policy là code, và có test</H2>
+      <SectionHeading id="policy-as-code">Policy là code, và có test</SectionHeading>
       <ul>
         <li>
           <strong>Cùng policy chạy ở hai nơi</strong>: job <code>deploy-lint</code> chạy{" "}
@@ -223,14 +223,14 @@ EOF
         </li>
         <li>Phạm vi theo label <code>workload-namespace=true</code> — namespace nền tảng không bị ảnh hưởng.</li>
       </ul>
-      <Code title="make lint (CI và local dùng chung)">{`
+      <CodeBlock title="make lint (CI và local dùng chung)">{`
 helm lint deploy/chart
 helm template deploy/chart -f deploy/envs/staging/values.yaml ... | kubeconform -strict
 kyverno test deploy/policies/tests
 kyverno apply deploy/policies/workload-baseline.yaml --resource rendered.yaml
-`}</Code>
+`}</CodeBlock>
 
-      <H2 id="workload">Hardening cho workload</H2>
+      <SectionHeading id="workload">Hardening cho workload</SectionHeading>
       <ul>
         <li>Image distroless, chạy non-root, <code>readOnlyRootFilesystem: true</code>, <code>allowPrivilegeEscalation: false</code>, <code>capabilities.drop: [ALL]</code>, seccomp <code>RuntimeDefault</code>.</li>
         <li><code>automountServiceAccountToken: false</code> — Pod không cần nói chuyện với API server.</li>
@@ -239,24 +239,24 @@ kyverno apply deploy/policies/workload-baseline.yaml --resource rendered.yaml
         <li>Requests/limits và readiness/liveness probe là bắt buộc (do policy kiểm).</li>
       </ul>
 
-      <H2 id="sealed-secrets">Secret trong Git: Sealed Secrets</H2>
+      <SectionHeading id="sealed-secrets">Secret trong Git: Sealed Secrets</SectionHeading>
       <p>
         GitOps cần mọi thứ ở trong Git, nhưng secret thì không được nằm ở dạng đọc được. <strong>Sealed Secrets</strong>:
         controller trong cluster giữ khoá riêng; ai cũng mã hoá được bằng khoá công khai, chỉ controller giải mã được.
       </p>
-      <Code>{`
+      <CodeBlock>{`
 printf 's3cr3t' | make seal ENV=staging   # -> AgB...
 
 # deploy/envs/staging/values.yaml
 sealedSecrets:
   GREETING_API_TOKEN: AgB...
-`}</Code>
+`}</CodeBlock>
       <ul>
         <li>Phạm vi <strong>strict</strong>: ciphertext chỉ giải mã được cho đúng tên + namespace. Copy giá trị staging sang production sẽ không chạy.</li>
         <li>Annotation <code>checksum/secrets</code> trên Pod template → đổi secret tự kích hoạt rollout mới.</li>
         <li><strong>Phải backup khoá riêng của controller</strong> (vào password manager/vault, không bao giờ vào Git). Mất cluster mà không có khoá → phải seal lại toàn bộ.</li>
       </ul>
-      <Table
+      <DataTable
         head={["Phương án", "Khi nào chọn"]}
         rows={[
           ["Sealed Secrets", "Cluster độc lập, chưa có secret store"],
@@ -300,21 +300,21 @@ const canary: Lesson = {
   ],
   body: (
     <>
-      <H2 id="van-de">Vấn đề của RollingUpdate</H2>
+      <SectionHeading id="the-problem">Vấn đề của RollingUpdate</SectionHeading>
       <p>
         <code>Deployment</code> RollingUpdate thay pod cũ ngay khi pod mới <em>ready</em>. Nhưng ready chỉ nghĩa là
         process đã khởi động. Một bản trả 5xx cho 30% request vẫn có thể rollout xong 100% trước khi ai kịp nhận ra.
       </p>
 
-      <H2 id="rollout">Rollout canary</H2>
-      <Table
+      <SectionHeading id="rollout">Rollout canary</SectionHeading>
+      <DataTable
         head={["Môi trường", "Steps"]}
         rows={[
           ["Staging", "50% → chờ 1 phút → 100%"],
           ["Production", "20% → chờ 2 phút → 50% → chờ 2 phút → 100%"],
         ]}
       />
-      <Code title="deploy/envs/production/values.yaml">{`
+      <CodeBlock title="deploy/envs/production/values.yaml">{`
 replicas: 3
 autoscaling: { enabled: true, minReplicas: 3, maxReplicas: 6 }
 canary:
@@ -323,15 +323,15 @@ canary:
     - pause: { duration: 2m }
     - setWeight: 50
     - pause: { duration: 2m }
-`}</Code>
+`}</CodeBlock>
 
-      <H2 id="analysis">Phân tích tự động</H2>
+      <SectionHeading id="analysis">Phân tích tự động</SectionHeading>
       <p>
         <strong>Background analysis</strong> chạy suốt rollout: cứ 30 giây hỏi Prometheus tỉ lệ request không phải 5xx{" "}
         <em>của riêng các pod canary</em> (nhận diện qua label <code>rollouts-pod-template-hash</code>, được PodMonitor
         copy vào mọi series).
       </p>
-      <Code title="AnalysisTemplate">{`
+      <CodeBlock title="AnalysisTemplate">{`
 apiVersion: argoproj.io/v1alpha1
 kind: AnalysisTemplate
 spec:
@@ -350,11 +350,11 @@ spec:
             sum(rate(http_server_requests_seconds_count{rollouts_pod_template_hash="{{args.canary-hash}}", uri=~"/api/.+", status!~"5.."}[1m]))
             /
             sum(rate(http_server_requests_seconds_count{rollouts_pod_template_hash="{{args.canary-hash}}", uri=~"/api/.+"}[1m]))
-`}</Code>
+`}</CodeBlock>
       <p>Dưới 99% → Rollout <strong>tự abort</strong>: scale canary về 0, toàn bộ traffic quay lại bản stable. Không cần người trực.</p>
 
-      <H2 id="thuc-hanh">Thực hành: cố tình làm hỏng</H2>
-      <Code>{`
+      <SectionHeading id="hands-on">Thực hành: cố tình làm hỏng</SectionHeading>
+      <CodeBlock>{`
 make load ENV=staging     # tạo traffic để analysis có dữ liệu
 
 # deploy/envs/staging/values.yaml
@@ -362,15 +362,15 @@ env:
   APP_CHAOS_ERROR_RATE: "0.5"   # 50% request trả 500
 # commit + push -> ~1 phút sau AnalysisRun fail, Rollout Degraded,
 # bản cũ vẫn phục vụ 100% traffic
-`}</Code>
-      <Warn title="Sau khi abort">
+`}</CodeBlock>
+      <PitfallCallout title="Sau khi abort">
         Git vẫn trỏ tới digest lỗi, nên Argo CD báo <code>Degraded</code> cho tới khi có commit sửa (
         <code>git revert</code> hoặc bản fix). Đúng thiết kế: trạng thái mong muốn trong Git đang sai, và con người phải
         quyết định sửa nó.
-      </Warn>
+      </PitfallCallout>
 
-      <H2 id="so-sanh">Canary, blue/green, Flagger</H2>
-      <Table
+      <SectionHeading id="comparison">Canary, blue/green, Flagger</SectionHeading>
+      <DataTable
         head={["Chiến lược", "Ưu", "Nhược"]}
         rows={[
           ["Canary theo replica (repo mẫu)", "Đơn giản, không cần ingress", "20% chỉ xấp xỉ (1/5 số pod)"],
@@ -409,8 +409,8 @@ const sre: Lesson = {
   ],
   body: (
     <>
-      <H2 id="khai-niem">SLI, SLO, error budget</H2>
-      <Table
+      <SectionHeading id="concepts">SLI, SLO, error budget</SectionHeading>
+      <DataTable
         head={["Khái niệm", "Trong repo mẫu"]}
         rows={[
           ["SLI — chỉ số đo", <span key="1">Tỉ lệ request <code>/api/**</code> trả 5xx (probe và actuator không tính)</span>],
@@ -420,9 +420,9 @@ const sre: Lesson = {
       />
       <p>Error budget biến tranh cãi “ra tính năng hay lo ổn định” thành con số: còn budget thì cứ phát hành; cạn budget thì ưu tiên độ tin cậy.</p>
 
-      <H2 id="burn-rate">Alert theo burn rate</H2>
+      <SectionHeading id="burn-rate">Alert theo burn rate</SectionHeading>
       <p>Thay vì “5xx &gt; 1% trong 5 phút” (nhiều báo động giả, bỏ sót lỗi âm ỉ), đo <strong>tốc độ đốt budget</strong>:</p>
-      <Table
+      <DataTable
         head={["Alert", "Ngưỡng", "Cửa sổ", "Hết budget sau", "Mức độ"]}
         rows={[
           ["BurnFast", "14.4× (1.44% lỗi)", "1h và 5m", "≈ 2 ngày", "page — xử lý ngay"],
@@ -434,14 +434,14 @@ const sre: Lesson = {
         đang diễn ra, nên alert tự tắt nhanh khi đã khắc phục.
       </p>
 
-      <H2 id="runbook">Runbook</H2>
+      <SectionHeading id="runbook">Runbook</SectionHeading>
       <p>Mỗi alert có <code>runbook_url</code> trỏ tới một mục, và mỗi mục trả lời ba câu:</p>
       <ol>
         <li><strong>Chuyện gì đang xảy ra?</strong> (ý nghĩa alert, mức độ)</li>
         <li><strong>Kiểm tra gì?</strong> (lệnh cụ thể)</li>
         <li><strong>Làm gì?</strong> (rollback trước, điều tra sau)</li>
       </ol>
-      <Code title="Ví dụ: BurnFast">{`
+      <CodeBlock title="Ví dụ: BurnFast">{`
 # 1. Có release mới không?
 kubectl -n app-<env> get rollout demo-service
 kubectl -n app-<env> get analysisrun --sort-by=.metadata.creationTimestamp
@@ -452,10 +452,10 @@ sum by (uri, status) (rate(http_server_requests_seconds_count{namespace="app-<en
 
 # 3. Log lỗi gần nhất (JSON ECS -> lọc theo level)
 kubectl -n app-<env> logs -l app.kubernetes.io/name=demo-service --since=15m | grep '"level":"ERROR"'
-`}</Code>
-      <Tip>Lỗi xuất hiện ngay sau một release → <strong>rollback trước, điều tra sau</strong>.</Tip>
+`}</CodeBlock>
+      <TipCallout>Lỗi xuất hiện ngay sau một release → <strong>rollback trước, điều tra sau</strong>.</TipCallout>
 
-      <H2 id="stack">Stack quan sát</H2>
+      <SectionHeading id="stack">Stack quan sát</SectionHeading>
       <ul>
         <li><strong>kube-prometheus-stack</strong>: Prometheus, Alertmanager, Grafana; PodMonitor + PrometheusRule nằm trong Helm chart của app.</li>
         <li><strong>Log JSON chuẩn ECS</strong>: đưa thẳng vào Loki/Elasticsearch, không cần parser.</li>
@@ -483,4 +483,4 @@ kubectl -n app-<env> logs -l app.kubernetes.io/name=demo-service --since=15m | g
   ],
 };
 
-export const part4 = { title: "Phần 4 · Kubernetes & GitOps", lessons: [gitops, hardening, canary, sre] };
+export const kubernetesGitops = { title: "Phần 4 · Kubernetes & GitOps", lessons: [gitops, hardening, canary, sre] };

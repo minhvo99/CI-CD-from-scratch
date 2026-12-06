@@ -1,8 +1,8 @@
-import { Code, Flow, H2, Table, Tip, Warn } from "@/components/ui";
+import { CodeBlock, DataTable, PipelineFlow, PitfallCallout, SectionHeading, TipCallout } from "@/components/content-blocks";
 import type { Lesson } from "@/lib/types";
 
 const scanning: Lesson = {
-  slug: "quet-bao-mat",
+  slug: "security-scanning",
   title: "Quét bảo mật: SAST, SCA, secret, IaC",
   summary: "CodeQL, Trivy, dependency-review, zizmor, secret scanning — mỗi công cụ bắt loại lỗi nào, và khi nào nên chặn hay chỉ cảnh báo.",
   minutes: 14,
@@ -13,8 +13,8 @@ const scanning: Lesson = {
   ],
   body: (
     <>
-      <H2 id="ban-do">Bản đồ công cụ</H2>
-      <Table
+      <SectionHeading id="tool-map">Bản đồ công cụ</SectionHeading>
+      <DataTable
         head={["Loại", "Hỏi gì", "Công cụ trong 2 repo", "Khi nào chạy"]}
         rows={[
           ["SAST", "Code mình viết có lỗ hổng không? (SQLi, XSS…)", "GitHub CodeQL", "Mọi PR + main"],
@@ -27,8 +27,8 @@ const scanning: Lesson = {
         ]}
       />
 
-      <H2 id="codeql">SAST với CodeQL</H2>
-      <Code>{`
+      <SectionHeading id="codeql">SAST với CodeQL</SectionHeading>
+      <CodeBlock>{`
 codeql:
   runs-on: ubuntu-24.04
   permissions:
@@ -42,11 +42,11 @@ codeql:
         languages: java-kotlin   # hoặc javascript-typescript
         build-mode: none         # Java không cần build để phân tích
     - uses: github/codeql-action/analyze@<sha>
-`}</Code>
+`}</CodeBlock>
 
-      <H2 id="trivy">Trivy: một công cụ, nhiều scanner</H2>
+      <SectionHeading id="trivy">Trivy: một công cụ, nhiều scanner</SectionHeading>
       <p>Repo GitOps chạy Trivy hai lần trên filesystem: một lần xuất báo cáo SARIF (luôn đẩy lên), một lần làm cổng chặn.</p>
-      <Code>{`
+      <CodeBlock>{`
 # 1) Báo cáo: mọi mức độ, đẩy lên tab Security
 trivy fs . --scanners vuln,secret,misconfig \\
   --helm-values deploy/chart/ci/test-values.yaml \\
@@ -56,15 +56,15 @@ trivy fs . --scanners vuln,secret,misconfig \\
 trivy fs . --scanners vuln,secret,misconfig \\
   --helm-values deploy/chart/ci/test-values.yaml \\
   --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1
-`}</Code>
-      <Tip title="Vì sao --ignore-unfixed?">
+`}</CodeBlock>
+      <TipCallout title="Vì sao --ignore-unfixed?">
         CVE chưa có bản vá thì bạn không làm gì được ngay; chặn pipeline vì nó chỉ khiến mọi người tắt luôn scanner. Hãy
         chặn những gì <em>sửa được</em>, và theo dõi phần còn lại ở tab Security.
-      </Tip>
+      </TipCallout>
 
-      <H2 id="gate-vs-advisory">Gate hay advisory?</H2>
+      <SectionHeading id="gate-vs-advisory">Gate hay advisory?</SectionHeading>
       <p>Câu hỏi quyết định: <strong>fail ở bước này có ngăn được điều xấu không?</strong></p>
-      <Table
+      <DataTable
         head={["Tình huống", "Lựa chọn", "Lý do"]}
         rows={[
           [
@@ -81,33 +81,33 @@ trivy fs . --scanners vuln,secret,misconfig \\
         ]}
       />
 
-      <H2 id="secret">Secret: chặn từ lúc push</H2>
+      <SectionHeading id="secret">Secret: chặn từ lúc push</SectionHeading>
       <p>
         Bật <strong>Secret scanning + Push protection</strong> (Settings → Code security): GitHub từ chối{" "}
         <code>git push</code> chứa secret. Đây là lớp tốt nhất vì nó chặn <em>trước</em> khi secret vào lịch sử Git.
         Các scanner trong CI (gitleaks, Trivy secret) chỉ báo <em>sau khi</em> secret đã bị commit.
       </p>
-      <Warn>
+      <PitfallCallout>
         Secret đã lọt vào lịch sử Git thì xoá commit là không đủ — phải <strong>đổi (rotate) giá trị gốc</strong>.
-      </Warn>
+      </PitfallCallout>
 
-      <H2 id="zizmor">Lint chính pipeline với zizmor</H2>
+      <SectionHeading id="zizmor">Lint chính pipeline với zizmor</SectionHeading>
       <p>
         Pipeline là code có quyền cao nhất trong repo (push image, ký, ghi vào main). zizmor phát hiện: template
         injection, <code>permissions</code> quá rộng, action chưa pin SHA, checkout giữ lại credential (
         <code>artipacked</code>). Khi có lý do chính đáng để vi phạm, ghi chú ngay tại dòng đó:
       </p>
-      <Code>{`
+      <CodeBlock>{`
 - uses: actions/checkout@<sha>
   with:
     persist-credentials: true # zizmor: ignore[artipacked] — job này cần push commit
-`}</Code>
+`}</CodeBlock>
 
-      <H2 id="dependency-update">Giữ dependency luôn mới</H2>
+      <SectionHeading id="dependency-update">Giữ dependency luôn mới</SectionHeading>
       <p>
         Pin mọi thứ (để tái lập được) nhưng pin mà không cập nhật thì thành nợ bảo mật. Hai repo minh hoạ hai công cụ:
       </p>
-      <Table
+      <DataTable
         head={["", "Dependabot", "Renovate"]}
         rows={[
           ["Cài đặt", "Có sẵn trong GitHub, file .github/dependabot.yml", "Cài GitHub App, file renovate.json"],
@@ -117,7 +117,7 @@ trivy fs . --scanners vuln,secret,misconfig \\
           ["Pin action dạng @sha # vX.Y.Z", "Có", "Có (helpers:pinGitHubActionDigests)"],
         ]}
       />
-      <Code title=".github/dependabot.yml">{`
+      <CodeBlock title=".github/dependabot.yml">{`
 version: 2
 updates:
   - package-ecosystem: npm
@@ -133,7 +133,7 @@ updates:
   - package-ecosystem: docker
     directory: /
     schedule: { interval: weekly }
-`}</Code>
+`}</CodeBlock>
       <p>
         Prefix commit theo Conventional Commits (<code>build:</code>, <code>ci:</code>) để release-please phân loại đúng.
         Mỗi PR của bot đi qua <strong>đúng pipeline như PR của người</strong>.
@@ -175,13 +175,13 @@ const supplyChain: Lesson = {
   ],
   body: (
     <>
-      <H2 id="van-de">Digest chưa đủ</H2>
+      <SectionHeading id="the-problem">Digest chưa đủ</SectionHeading>
       <p>
         Digest (<code>sha256:…</code>) bảo đảm <em>image không bị đổi</em>. Nhưng nó không trả lời{" "}
         <strong>ai build image này, từ source nào</strong>. Kẻ có quyền push registry vẫn đẩy được image độc hại, rồi trỏ
         cấu hình deploy tới digest của nó. Supply-chain security trả lời câu hỏi “nguồn gốc” đó bằng ba thứ gắn vào image:
       </p>
-      <Table
+      <DataTable
         head={["Artifact", "Tạo bằng", "Chứng minh"]}
         rows={[
           ["Chữ ký image", <code key="1">cosign sign</code>, "Image được đẩy lên bởi đúng workflow, trên đúng nhánh của repo này"],
@@ -190,12 +190,12 @@ const supplyChain: Lesson = {
         ]}
       />
 
-      <H2 id="keyless">Ký keyless với Sigstore</H2>
+      <SectionHeading id="keyless">Ký keyless với Sigstore</SectionHeading>
       <p>
         Ký truyền thống cần một cặp khoá: khoá bí mật phải cất ở đâu đó, phải xoay vòng, và chính nó thành mục tiêu tấn
         công. <strong>Keyless</strong> bỏ khoá dài hạn đi:
       </p>
-      <Flow
+      <PipelineFlow
         label="Luồng ký keyless"
         steps={[
           { name: "Job CI", note: "id-token: write" },
@@ -206,11 +206,11 @@ const supplyChain: Lesson = {
         ]}
       />
       <p>Danh tính ký chính là workflow + ref đã chạy:</p>
-      <Code>{`
+      <CodeBlock>{`
 issuer : https://token.actions.githubusercontent.com
 subject: https://github.com/<owner>/<repo>/.github/workflows/ci.yml@refs/heads/main
-`}</Code>
-      <Code title="Bước ký trong CI">{`
+`}</CodeBlock>
+      <CodeBlock title="Bước ký trong CI">{`
 permissions:
   id-token: write       # OIDC token -> chứng chỉ Sigstore
   packages: write
@@ -226,10 +226,10 @@ steps:
       subject-name: ghcr.io/owner/repo
       subject-digest: \${{ steps.build.outputs.digest }}
       push-to-registry: true
-`}</Code>
-      <Tip>Luôn ký <strong>theo digest</strong>, không theo tag. Tag có thể bị trỏ sang image khác sau khi bạn ký.</Tip>
+`}</CodeBlock>
+      <TipCallout>Luôn ký <strong>theo digest</strong>, không theo tag. Tag có thể bị trỏ sang image khác sau khi bạn ký.</TipCallout>
 
-      <H2 id="slsa">SLSA là gì, đạt mức nào?</H2>
+      <SectionHeading id="slsa">SLSA là gì, đạt mức nào?</SectionHeading>
       <p>
         SLSA (Supply-chain Levels for Software Artifacts) là thang đo độ tin cậy của quá trình build. Cấu hình ở 2 repo
         đạt <strong>SLSA Build L2</strong>: provenance do nền tảng build (GitHub Actions) sinh ra và ký, người viết
@@ -237,13 +237,13 @@ steps:
         <em>repo khác được tin cậy</em>, để chính các bước build trong repo này không can thiệp được vào quá trình ký.
       </p>
 
-      <H2 id="verify">Cổng verify trước khi deploy</H2>
+      <SectionHeading id="verify">Cổng verify trước khi deploy</SectionHeading>
       <p>
         Ký mà không ai kiểm thì vô nghĩa. Repo Beginner có <code>scripts/verify-image.sh</code> — <strong>một bản dùng
         chung</strong> cho cả staging lẫn production (hai bản sao của một cổng bảo mật sớm muộn sẽ lệch nhau). Nó kiểm ba
         điều:
       </p>
-      <Code title="scripts/verify-image.sh (rút gọn)">{`
+      <CodeBlock title="scripts/verify-image.sh (rút gọn)">{`
 set -euo pipefail
 IMAGE="\${1:?usage: verify-image.sh <image@sha256:digest>}"
 
@@ -262,21 +262,21 @@ gh attestation verify "oci://$IMAGE" --repo "$REPO" \\
 
 # 3. SBOM có tồn tại
 docker buildx imagetools inspect "$IMAGE" --format '{{ json .SBOM }}' | grep -q SPDX
-`}</Code>
-      <Warn title="Cạm bẫy: không ghim ref">
+`}</CodeBlock>
+      <PitfallCallout title="Cạm bẫy: không ghim ref">
         Nếu regexp chỉ ghim tên file workflow mà để ref tự do (<code>@.+$</code>), bất kỳ ai có quyền write đều có thể đẩy
         một nhánh tuỳ ý gọi workflow đó, tạo ra chữ ký hợp lệ và đi thẳng qua cổng production. Luôn ghim{" "}
         <code>refs/heads/main</code> (hoặc tag release).
-      </Warn>
-      <Warn title="Cạm bẫy: dấu chấm trong regexp">
+      </PitfallCallout>
+      <PitfallCallout title="Cạm bẫy: dấu chấm trong regexp">
         <code>.yml</code> trong regexp nghĩa là “ký tự bất kỳ rồi yml”. Hãy escape: <code>\.yml</code>.
-      </Warn>
+      </PitfallCallout>
       <p>
         Repo GitOps làm thêm một bước: CI <strong>tự verify ngay sau khi ký</strong>. Nếu bước này fail thì Kyverno trong
         cluster chắc chắn cũng từ chối — tốt hơn là fail sớm với thông báo rõ ràng.
       </p>
 
-      <H2 id="reproducible">Reproducible build</H2>
+      <SectionHeading id="reproducible">Reproducible build</SectionHeading>
       <p>
         <code>SOURCE_DATE_EPOCH</code> (lấy từ thời điểm commit) + <code>rewrite-timestamp=true</code> khiến layer giống
         hệt nhau giữa các lần build. Lưu ý: digest của <em>image index</em> vẫn thay đổi vì provenance nhúng{" "}
@@ -284,7 +284,7 @@ docker buildx imagetools inspect "$IMAGE" --format '{{ json .SBOM }}' | grep -q 
         lại amd64 <em>không dùng cache</em>, rồi so digest của manifest từng nền tảng với bản đã publish. Khớp ⇒ image
         trên registry đúng là thứ sinh ra từ source này.
       </p>
-      <Tip>Reproducible build mà không có job nào kiểm chứng thì chỉ là một dòng config.</Tip>
+      <TipCallout>Reproducible build mà không có job nào kiểm chứng thì chỉ là một dòng config.</TipCallout>
     </>
   ),
   quiz: [
@@ -317,4 +317,4 @@ docker buildx imagetools inspect "$IMAGE" --format '{{ json .SBOM }}' | grep -q 
   ],
 };
 
-export const part2 = { title: "Phần 2 · DevSecOps", lessons: [scanning, supplyChain] };
+export const devsecops = { title: "Phần 2 · DevSecOps", lessons: [scanning, supplyChain] };

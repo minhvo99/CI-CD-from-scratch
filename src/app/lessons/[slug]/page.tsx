@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Quiz } from "@/components/Quiz";
+import { LessonQuiz } from "@/components/LessonQuiz";
 import { findLesson, lessons } from "@/lib/lessons";
 
 export const dynamicParams = false;
@@ -10,12 +10,12 @@ export function generateStaticParams() {
   return lessons.map((l) => ({ slug: l.slug }));
 }
 
-export async function generateMetadata({ params }: PageProps<"/bai/[slug]">): Promise<Metadata> {
+export async function generateMetadata({ params }: PageProps<"/lessons/[slug]">): Promise<Metadata> {
   const found = findLesson((await params).slug);
   return found ? { title: found.lesson.title, description: found.lesson.summary } : {};
 }
 
-export default async function LessonPage({ params }: PageProps<"/bai/[slug]">) {
+export default async function LessonPage({ params }: PageProps<"/lessons/[slug]">) {
   const found = findLesson((await params).slug);
   if (!found) notFound();
   const { lesson, index, prev, next } = found;
@@ -40,11 +40,11 @@ export default async function LessonPage({ params }: PageProps<"/bai/[slug]">) {
 
       <div className="prose">{lesson.body}</div>
 
-      <Quiz items={lesson.quiz} id={`quiz-${lesson.slug}`} />
+      <LessonQuiz items={lesson.quiz} id={`quiz-${lesson.slug}`} />
 
       <nav className="pager" aria-label="Chuyển bài">
         {prev ? (
-          <Link href={`/bai/${prev.slug}/`} className="pager-prev">
+          <Link href={`/lessons/${prev.slug}/`} className="pager-prev">
             <span>← Bài trước</span>
             {prev.title}
           </Link>
@@ -52,7 +52,7 @@ export default async function LessonPage({ params }: PageProps<"/bai/[slug]">) {
           <span />
         )}
         {next ? (
-          <Link href={`/bai/${next.slug}/`} className="pager-next">
+          <Link href={`/lessons/${next.slug}/`} className="pager-next">
             <span>Bài tiếp →</span>
             {next.title}
           </Link>

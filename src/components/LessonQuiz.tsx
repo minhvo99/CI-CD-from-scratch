@@ -3,7 +3,7 @@
 import { useState } from "react";
 import type { QuizItem } from "@/lib/types";
 
-export function Quiz({ items, id }: { items: QuizItem[]; id: string }) {
+export function LessonQuiz({ items, id }: { items: QuizItem[]; id: string }) {
   // picked[i] = chosen option index for question i
   const [picked, setPicked] = useState<Record<number, number>>({});
   const done = Object.keys(picked).length;
